@@ -23,7 +23,7 @@ const doAppend = async function (data, cfg, plop, fileData) {
     const lastPartWithoutDuplicates = lastPart
       .split(separator + stringToAppend)
       .join("");
-    fileData = fileData.replace(lastPart, lastPartWithoutDuplicates);
+    fileData = fileData.replace(lastPart, () => lastPartWithoutDuplicates);
   }
 
   // add the appended string to the end of the "fileData" if "pattern"
@@ -36,7 +36,10 @@ const doAppend = async function (data, cfg, plop, fileData) {
     return fileData + stringToAppend;
   }
 
-  return fileData.replace(cfg.pattern, "$&" + separator + stringToAppend);
+  return fileData.replace(
+    cfg.pattern,
+    (match) => match + separator + stringToAppend,
+  );
 };
 
 export default async function (data, cfg, plop) {
