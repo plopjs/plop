@@ -26,4 +26,18 @@ describe("append-empty", function () {
 
     expect(content).toBe("Marco\nPolo");
   });
+  test("keeps literal replacement sequences in existing content", async function () {
+    await makeList.runActions({ listName: "literal" });
+    const filePath = path.resolve(testSrcPath, "literal.txt");
+    const original = "$` $' $& $1 $$";
+    fs.writeFileSync(filePath, original);
+
+    const result = await appendToList.runActions({
+      listName: "literal",
+      name: "entry",
+    });
+
+    expect(result.failures).toHaveLength(0);
+    expect(fs.readFileSync(filePath, "utf8")).toBe(original + "\nentry");
+  });
 });

@@ -127,4 +127,28 @@ describe("append", function () {
     // there's a plop at the top
     expect((content.match(/Plop/g) || []).length).toBe(3);
   });
+  test("appends literal dollar sequences after every pattern match", async function () {
+    await makeList.runActions({ listName: "literal" });
+    const filePath = path.resolve(testSrcPath, "literal.txt");
+    const template = "$` $' $& $1 $$";
+    fs.writeFileSync(filePath, "marker A\nmarker B");
+
+    const generator = plop.setGenerator("append-dollar-sequences", {
+      actions: [
+        {
+          type: "append",
+          path: "src/literal.txt",
+          pattern: /marker ([AB])/g,
+          template,
+          unique: false,
+        },
+      ],
+    });
+    const result = await generator.runActions({});
+
+    expect(result.failures).toHaveLength(0);
+    expect(fs.readFileSync(filePath, "utf8")).toBe(
+      `marker A\n${template}\nmarker B\n${template}`,
+    );
+  });
 });
