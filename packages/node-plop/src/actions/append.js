@@ -23,7 +23,11 @@ const doAppend = async function (data, cfg, plop, fileData) {
     const lastPartWithoutDuplicates = lastPart
       .split(separator + stringToAppend)
       .join("");
-    fileData = fileData.replace(lastPart, () => lastPartWithoutDuplicates);
+    // "lastPart" is always the end of the file, so cut it off by position:
+    // searching for its text could match an identical section above "pattern"
+    fileData =
+      fileData.slice(0, fileData.length - lastPart.length) +
+      lastPartWithoutDuplicates;
   }
 
   // add the appended string to the end of the "fileData" if "pattern"
