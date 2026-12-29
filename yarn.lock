@@ -3566,7 +3566,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"handlebars@npm:^4.0.5, handlebars@npm:^4.7.8":
+"handlebars@npm:^4.0.5, handlebars@npm:^4.7.10":
   version: 4.7.10
   resolution: "handlebars@npm:4.7.10"
   dependencies:
@@ -4898,7 +4898,7 @@ __metadata:
     change-case: "npm:^5.4.4"
     dlv: "npm:^1.1.3"
     dtslint: "npm:^4.2.1"
-    handlebars: "npm:^4.7.8"
+    handlebars: "npm:^4.7.10"
     inquirer: "npm:^9.3.8"
     isbinaryfile: "npm:^6.0.0"
     plop-pack-fancy-comments: "npm:^0.2.1"
