@@ -34,4 +34,39 @@ export default function (plop) {
       },
     ],
   });
+
+  plop.setGenerator("appendTwice", {
+    description: "Append the same entry twice",
+    prompts: [
+      {
+        type: "input",
+        name: "name",
+        message: "What should be appended?",
+      },
+    ],
+    actions: [
+      {
+        type: "add",
+        path: "./output/append-output.txt",
+        template: "-- ITEMS --",
+      },
+      {
+        type: "append",
+        path: "./output/append-output.txt",
+        pattern: "-- ITEMS --",
+        template: "$& [{{name}}].js",
+      },
+      {
+        type: "append",
+        path: "./output/append-output.txt",
+        pattern: "-- ITEMS --",
+        template: "$& [{{name}}].js",
+      },
+      {
+        type: "append",
+        path: "./output/append-output.txt",
+        template: "last entry",
+      },
+    ],
+  });
 }
