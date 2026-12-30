@@ -1,5 +1,14 @@
 # plop
 
+## 4.0.6
+
+### Patch Changes
+
+- [#525](https://github.com/plopjs/plop/pull/525) [`d56d9ab`](https://github.com/plopjs/plop/commit/d56d9abed88fb822596809647229b0210ccb3e21) Thanks [@amwmedia](https://github.com/amwmedia)! - Require handlebars 4.7.10, which fixes several security vulnerabilities.
+
+- Updated dependencies [[`8479fa1`](https://github.com/plopjs/plop/commit/8479fa1cf77420949b0113b9c58748a047d7b31f), [`3d7bcd3`](https://github.com/plopjs/plop/commit/3d7bcd318150f8d121ac1c885668e2a7c0c6bee9), [`d56d9ab`](https://github.com/plopjs/plop/commit/d56d9abed88fb822596809647229b0210ccb3e21), [`d88a884`](https://github.com/plopjs/plop/commit/d88a88422944b0b24f90c0863f8f2198245e15d1), [`4e7e876`](https://github.com/plopjs/plop/commit/4e7e876cdae2ef1e6fe325a878c5195f418ef669)]:
+  - node-plop@0.32.4
+
 ## 4.0.5
 
 ### Patch Changes
