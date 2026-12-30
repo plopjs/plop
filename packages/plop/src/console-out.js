@@ -129,6 +129,22 @@ function createInitPlopfile(force = false, useTypescript = false) {
   fs.writeFileSync(process.cwd() + `/plopfile.${outExt}`, initString);
 }
 
+// Shown when the only generator is run without the selection list, so the
+// welcome message and description it would have shown are not lost.
+function introduceGenerator(generator, welcomeMessage) {
+  if (welcomeMessage) {
+    console.log(welcomeMessage);
+  }
+  if (generator.description) {
+    console.log(
+      picocolors.blue("[PLOP]") +
+        " " +
+        generator.name +
+        picocolors.gray(" - " + generator.description),
+    );
+  }
+}
+
 const typeDisplay = {
   function: picocolors.yellow("->"),
   add: picocolors.green("++"),
@@ -144,6 +160,7 @@ const typeMap = (name, noMap) => {
 
 export {
   chooseOptionFromList,
+  introduceGenerator,
   displayHelpScreen,
   createInitPlopfile,
   typeMap,
