@@ -32,6 +32,11 @@ export default async function (data, userConfig, plop) {
     cfg.templateFiles = cfg.templateFiles();
   }
 
+  const templateFilesError = checkTemplateFiles(cfg);
+  if (templateFilesError) {
+    throw templateFilesError;
+  }
+
   cfg.templateFiles = []
     .concat(cfg.templateFiles) // Ensure `cfg.templateFiles` is an array, even if a string is passed.
     .map((file) => plop.renderString(file, data)); // render the paths as hbs templates
@@ -62,6 +67,25 @@ export default async function (data, userConfig, plop) {
   const summary = `${filesAdded.length} files added`;
   if (!cfg.verbose) return summary;
   else return `${summary}\n -> ${filesAdded.join("\n -> ")}`;
+}
+
+// templateFiles must be a non-empty glob string, or a non-empty array of them.
+// Without this check a missing value surfaces later as an unrelated
+// Handlebars error ("You must pass a string or Handlebars AST...").
+function checkTemplateFiles(cfg) {
+  const { templateFiles } = cfg;
+  const isGlob = (value) => typeof value === "string" && value.length > 0;
+  const isValid = Array.isArray(templateFiles)
+    ? templateFiles.length > 0 && templateFiles.every(isGlob)
+    : isGlob(templateFiles);
+  if (isValid) return null;
+
+  const hint =
+    templateFiles === undefined && "templateFile" in cfg
+      ? ' (addMany uses "templateFiles", not "templateFile")'
+      : " (addMany requires a glob string or an array of glob strings)";
+  const value = JSON.stringify(templateFiles) ?? String(templateFiles);
+  return `Invalid templateFiles ${value}${hint}`;
 }
 
 function resolveTemplateFiles(templateFilesGlob, basePath, globOptions, plop) {
