@@ -1,6 +1,6 @@
 {
   "name": "plop",
-  "version": "4.0.5",
+  "version": "4.0.6",
   "description": "Micro-generator framework that makes it easy for an entire team to create files with a level of uniformity",
   "main": "./src/plop.js",
   "type": "module",
@@ -45,7 +45,7 @@
     "interpret": "^3.1.1",
     "liftoff": "^5.0.1",
     "nanospinner": "^1.2.2",
-    "node-plop": "^0.32.3",
+    "node-plop": "^0.32.4",
     "picocolors": "^1.1.1",
     "v8flags": "^4.0.1"
   },
