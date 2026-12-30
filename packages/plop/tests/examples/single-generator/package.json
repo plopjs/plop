@@ -1,0 +1,7 @@
+{
+  "name": "plop-example-single-generator",
+  "type": "module",
+  "engines": {
+    "node": ">=18"
+  }
+}

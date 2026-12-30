@@ -86,7 +86,8 @@ async function run(env, _, passArgsBeforeDashes) {
     process.exit(1);
   } else if (!generatorName && generators.length === 1) {
     // only one generator in this plopfile... let's assume they
-    // want to run that one!
+    // want to run that one! Still show what the list would have shown.
+    out.introduceGenerator(generators[0], plop.getWelcomeMessage());
     runGeneratorByName(generatorNames[0]);
   } else if (!generatorName && generators.length > 1 && !bypassArr.length) {
     // more than one generator? we'll have to ask the user which
