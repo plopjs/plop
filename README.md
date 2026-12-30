@@ -99,6 +99,33 @@ The _controller_ generator we created above will ask us 1 question, and create 1
 
 Plop uses the [inquirer.js](https://github.com/SBoudrias/Inquirer.js) library to gather user data. A list of [prompt types](https://github.com/SBoudrias/Inquirer.js/blob/master/packages/inquirer/README.md#prompt-types) can be found on the inquirer official website.
 
+### Dynamic Prompts
+
+When `prompts` is an array, Plop passes the questions to Inquirer and collects the answers. When `prompts` is an async function, Plop passes it the Inquirer instance and uses the object it resolves to as the answers. Pass any questions you build in the callback to `inquirer.prompt()` and return the answers from the callback.
+
+```javascript
+export default function (plop) {
+  plop.setGenerator("greeting", {
+    async prompts(inquirer) {
+      const { personalized } = await inquirer.prompt([
+        { type: "confirm", name: "personalized", message: "Include a name?" },
+      ]);
+
+      if (!personalized) return { name: "world" };
+
+      return inquirer.prompt([
+        { type: "input", name: "name", message: "Who should we greet?" },
+      ]);
+    },
+    actions: [
+      { type: "add", path: "greeting.txt", template: "Hello, {{name}}!\n" },
+    ],
+  });
+}
+```
+
+Plop applies [CLI prompt bypass](#bypassing-prompts) when `prompts` is an array. A dynamic prompts callback handles its own input.
+
 ## CLI Usage
 
 Once plop is installed, and you have created a generator, you are ready to run plop from the terminal. Running `plop` with no parameters will present you with a list of generators to pick from. You can also run `plop [generatorName]` to trigger a generator directly. If you did not install plop globally, you will need to setup an npm script to run plop for you.
@@ -355,15 +382,15 @@ export default function (plop) {
 
 ## setGenerator
 
-The config object needs to include `prompts` and `actions` (`description` is optional). The prompts array is passed to [inquirer](https://github.com/SBoudrias/Inquirer.js/blob/master/packages/inquirer/README.md/#objects). The `actions` array is a list of actions to take (described in greater detail below)
+The config object needs to include `prompts` and `actions` (`description` is optional). See [Using Prompts](#using-prompts) for the supported prompt forms. The `actions` array is a list of actions to take (described in greater detail below).
 
 ### _Interface_ `GeneratorConfig`
 
-| Property        | Type                                                                                                                    | Default | Description                                   |
-| --------------- | ----------------------------------------------------------------------------------------------------------------------- | ------- | --------------------------------------------- |
-| **description** | _[String]_                                                                                                              |         | short description of what this generator does |
-| **prompts**     | _Array[[InquirerQuestion](https://github.com/SBoudrias/Inquirer.js/blob/master/packages/inquirer/README.md/#question)]_ |         | questions to ask the user                     |
-| **actions**     | _Array[[ActionConfig](#interface-actionconfig)]_                                                                        |         | actions to perform                            |
+| Property        | Type                                                                                                                                                      | Default | Description                                         |
+| --------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- | ------- | --------------------------------------------------- |
+| **description** | _[String]_                                                                                                                                                |         | short description of what this generator does       |
+| **prompts**     | _Array[[InquirerQuestion](https://github.com/SBoudrias/Inquirer.js/blob/master/packages/inquirer/README.md/#question)]_ or _[Function](#dynamic-prompts)_ |         | questions to ask or a callback that returns answers |
+| **actions**     | _Array[[ActionConfig](#interface-actionconfig)]_                                                                                                          |         | actions to perform                                  |
 
 > If your list of actions needs to be dynamic, take a look at [using a dynamic actions array.](#using-a-dynamic-actions-array)
 
