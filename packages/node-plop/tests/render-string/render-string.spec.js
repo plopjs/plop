@@ -138,4 +138,18 @@ describe("render-string", function () {
       delete globalThis.__plopInjected;
     }
   });
+
+  // GHSA-8r5x-fm3f-whwj: handlebars 4.7.9 still accepted malformed templates
+  test("rejects a template object with malformed block params", () => {
+    const loc = { start: { line: 1, column: 0 }, end: { line: 1, column: 1 } };
+    const template = {
+      type: "Program",
+      blockParams: { length: 0 },
+      strip: {},
+      loc,
+      body: [],
+    };
+
+    expect(() => plop.renderString(template, {})).toThrow(/blockParams/);
+  });
 });

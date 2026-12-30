@@ -241,15 +241,119 @@ describe("append", function () {
       expect(read()).toBe("\nentry\nMARK\nentry");
     });
 
-    test("only removes duplicates after the last pattern match", async function () {
-      await append("MARK\nentry\nMARK\nentry\nother", {
-        pattern: "MARK",
-        template: "entry",
-      });
+    // each case is run twice: running a generator again must not add copies
+    test.each([
+      {
+        name: "every section with a global pattern",
+        content: "top\nentry\nMARK\nMARK\nentry\nlast",
+        config: { pattern: /MARK/g },
+        expected: "top\nentry\nMARK\nentry\nMARK\nentry\nlast",
+      },
+      {
+        name: "sections with different content",
+        content: "MARK\nx\nMARK\ny",
+        config: { pattern: /MARK/g },
+        expected: "MARK\nentry\nx\nMARK\nentry\ny",
+      },
+      {
+        name: "the first section with a non-global pattern",
+        content: "MARK\nMARK\nlast",
+        config: { pattern: /MARK/ },
+        expected: "MARK\nentry\nMARK\nlast",
+      },
+      {
+        name: "all sections with a string pattern",
+        content: "MARK\nentry\nMARK\nentry\nother",
+        config: { pattern: "MARK" },
+        expected: "MARK\nentry\nMARK\nother",
+      },
+      {
+        name: "sections found with capture groups",
+        content: "(MARK1)\n(MARK2)\nlast",
+        config: { pattern: /\((MARK)(\d)(x)?\)/g },
+        expected: "(MARK1)\nentry\n(MARK2)\nentry\nlast",
+      },
+      {
+        name: "the whole file when the pattern is its end",
+        content: "entry\nother\nentry",
+        config: { pattern: /$/ },
+        expected: "entry\nother\nentry",
+      },
+    ])(
+      "keeps entries unique in $name",
+      async ({ content, config, expected }) => {
+        const action = { template: "entry", ...config };
+        await append(content, action);
+        expect(read()).toBe(expected);
 
-      // a string pattern appends after the first match only
-      expect(read()).toBe("MARK\nentry\nentry\nMARK\nother");
+        await appendAgain(action);
+        expect(read()).toBe(expected);
+      },
+    );
+
+    test.each([
+      ["a string", "MARK"],
+      ["a regular expression", /MARK/],
+      ["a global regular expression", /MARK/g],
+    ])(
+      "leaves the file alone when %s pattern is not found",
+      async function (_, pattern) {
+        const content = "first\nentry\nlast";
+        await append(content, { pattern, template: "entry" });
+
+        expect(read()).toBe(content);
+      },
+    );
+
+    test.each([
+      ["entry", "entry2"],
+      ["foo", "foo-bar"],
+      ["item.js", "item.js.map"],
+      ["src/a", "src/a/b"],
+      ["caf", "café"],
+    ])("adds %s when %s already exists", async function (template, longer) {
+      const config = { pattern: /MARK/, template };
+      const expected = `MARK\n${template}\n${longer}\nlast`;
+      await append(`MARK\n${longer}\nlast`, config);
+      expect(read()).toBe(expected);
+
+      await appendAgain(config);
+      expect(read()).toBe(expected);
     });
+
+    test.each([
+      {
+        name: "a formatter added a semicolon",
+        content: "MARK\nlet a;",
+        config: { template: "let a" },
+        expected: "MARK\nlet a;",
+      },
+      {
+        name: "the entry ends an inline list",
+        content: "[MARK, a, b]",
+        config: { template: "b", separator: ", " },
+        expected: "[MARK, b, a]",
+      },
+      {
+        name: "the separator is empty",
+        content: "MARKabab",
+        config: { template: "ab", separator: "" },
+        expected: "MARKab",
+      },
+      {
+        name: "the separator is a letter",
+        content: "MARKxaxa",
+        config: { template: "a", separator: "x" },
+        expected: "MARKxa",
+      },
+    ])(
+      "still finds the duplicate when $name",
+      async ({ content, config, expected }) => {
+        await append(content, { pattern: /MARK/, ...config });
+
+        expect(read()).toBe(expected);
+      },
+    );
 
     test("removes duplicates that contain both regex and dollar characters", async function () {
       const template = "$& $1 [a-z]+ (x|y) \\d $$ item.js";
