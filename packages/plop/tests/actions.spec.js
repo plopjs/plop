@@ -1,8 +1,7 @@
 import { resolve, dirname } from "node:path";
-import { waitFor } from "cli-testing-library";
 import * as fs from "node:fs";
 import { renderPlop } from "./render.js";
-import { getFileHelper } from "./file-helper.js";
+import { getFileHelper, waitForContent } from "./file-helper.js";
 const { getFilePath } = getFileHelper();
 import { fileURLToPath } from "node:url";
 
@@ -22,11 +21,7 @@ test("Plop to add and rename files", async () => {
   await userEvent.keyboard("new-output");
   await userEvent.keyboard("[Enter]");
 
-  await waitFor(() => fs.promises.stat(expectedFilePath));
-
-  const data = fs.readFileSync(expectedFilePath, "utf8");
-
-  expect(data).toMatch(/Hello/);
+  await waitForContent(expectedFilePath, /Hello/);
 });
 
 test("Plop to add and change file contents", async () => {
@@ -43,14 +38,25 @@ test("Plop to add and change file contents", async () => {
   await userEvent.keyboard("Corbin");
   await userEvent.keyboard("[Enter]");
 
-  await waitFor(() => fs.promises.stat(expectedFilePath));
-
-  const data = await fs.promises.readFile(expectedFilePath, "utf8");
-
-  expect(data).toMatch(/Hi Corbin!/);
+  await waitForContent(expectedFilePath, /Hi Corbin!/);
 });
 
 test.todo("Test modify");
-test.todo("Test append");
+test("Plop to append literal text without duplicating it", async () => {
+  const expectedFilePath = await getFilePath(
+    "./examples/add-action/output/append-output.txt",
+  );
+
+  await renderPlop(["appendTwice", "id"], {
+    cwd: resolve(__dirname, "./examples/add-action"),
+  });
+
+  await waitForContent(expectedFilePath, /last entry/);
+
+  expect(fs.readFileSync(expectedFilePath, "utf8")).toBe(
+    "-- ITEMS --\n$& [id].js\nlast entry",
+  );
+});
+
 test.todo("Test built-in helpers");
 test.todo("Test custom helpers");

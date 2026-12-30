@@ -1,8 +1,7 @@
 import fs from "node:fs";
 import { resolve, dirname } from "node:path";
-import { waitFor } from "cli-testing-library";
 import { renderScript } from "./render.js";
-import { getFileHelper } from "./file-helper.js";
+import { getFileHelper, waitForContent } from "./file-helper.js";
 const { getFilePath } = getFileHelper();
 import { fileURLToPath } from "node:url";
 
@@ -66,9 +65,5 @@ test("can run actions (add)", async () => {
     cwd: resolve(__dirname, "./examples/wrap-plop"),
   });
 
-  await waitFor(() => fs.promises.stat(expectedFilePath));
-
-  const data = fs.readFileSync(expectedFilePath, "utf8");
-
-  expect(data).toMatch(/Hello/);
+  await waitForContent(expectedFilePath, /Hello/);
 });

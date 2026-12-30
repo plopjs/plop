@@ -20,11 +20,14 @@ const doAppend = async function (data, cfg, plop, fileData) {
     // only remove after "pattern", so that we remove not too much accidentally
     const parts = fileData.split(cfg.pattern);
     const lastPart = parts[parts.length - 1];
-    const lastPartWithoutDuplicates = lastPart.replace(
-      new RegExp(separator + stringToAppend, "g"),
-      "",
-    );
-    fileData = fileData.replace(lastPart, lastPartWithoutDuplicates);
+    const lastPartWithoutDuplicates = lastPart
+      .split(separator + stringToAppend)
+      .join("");
+    // "lastPart" is always the end of the file, so cut it off by position:
+    // searching for its text could match an identical section above "pattern"
+    fileData =
+      fileData.slice(0, fileData.length - lastPart.length) +
+      lastPartWithoutDuplicates;
   }
 
   // add the appended string to the end of the "fileData" if "pattern"
@@ -37,7 +40,10 @@ const doAppend = async function (data, cfg, plop, fileData) {
     return fileData + stringToAppend;
   }
 
-  return fileData.replace(cfg.pattern, "$&" + separator + stringToAppend);
+  return fileData.replace(
+    cfg.pattern,
+    (match) => match + separator + stringToAppend,
+  );
 };
 
 export default async function (data, cfg, plop) {
